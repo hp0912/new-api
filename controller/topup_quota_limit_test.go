@@ -362,7 +362,7 @@ func TestTokenTopUpSettlement(t *testing.T) {
 		rec := httptest.NewRecorder()
 		c, _ := gin.CreateTestContext(rec)
 		c.Set("id", user.Id)
-		c.Request = httptest.NewRequest(http.MethodPost, "/api/user/pay", strings.NewReader(fmt.Sprintf(`{"amount":%d,"payment_method":"alipay"}`, amount)))
+		c.Request = httptest.NewRequest(http.MethodPost, "/api/user/pay", strings.NewReader(fmt.Sprintf(`{"amount":%d,"payment_method":"wxpay"}`, amount)))
 		c.Request.Header.Set("Content-Type", "application/json")
 		RequestEpay(c)
 		return rec
@@ -380,11 +380,11 @@ func TestTokenTopUpSettlement(t *testing.T) {
 			operation_setting.GetGeneralSetting().QuotaDisplayType = operation_setting.QuotaDisplayTypeUSD
 			require.NoError(t, model.ManualCompleteTopUp(order.TradeNo, "127.0.0.1"))
 		} else {
-			done, err := model.RechargeEpay(order.TradeNo, "alipay", "127.0.0.1")
+			done, err := model.RechargeEpay(order.TradeNo, "wxpay", "127.0.0.1")
 			require.NoError(t, err)
 			assert.False(t, done)
 		}
-		done, err := model.RechargeEpay(order.TradeNo, "alipay", "127.0.0.1")
+		done, err := model.RechargeEpay(order.TradeNo, "wxpay", "127.0.0.1")
 		require.NoError(t, err)
 		assert.True(t, done)
 		require.NoError(t, db.First(&user, user.Id).Error)
